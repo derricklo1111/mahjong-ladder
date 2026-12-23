@@ -201,6 +201,39 @@
     footer { color: var(--mute); font-family: var(--mono); }
     /* 年度：切換列、新年度空狀態、年報 */
     .index-card.empty { margin-bottom: 14px; }
+    /* 個股頁：點人看他自己的紀錄 */
+    .player-card.quote[data-player] { cursor: pointer; }
+    .player-card.quote[data-player]:hover { background: var(--panel); }
+    .plink { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .plink:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .pd { display: flex; flex-direction: column; gap: 14px; }
+    .pd-back { align-self: flex-start; }
+    .pd-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: end; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+    .pd-name { font-size: 26px; font-weight: 900; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pd-code { font-family: var(--mono); font-size: 12px; color: var(--mute); }
+    .pd-px { grid-column: 2; grid-row: 1 / span 2; text-align: right; }
+    .pd-px .amount { font-family: var(--mono); font-weight: 700; font-size: 28px; }
+    .pd-px div { font-size: 12px; color: var(--mute); }
+    .pd-chart { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+    .pd-chart .spark { width: 100%; height: 96px; }
+    .pd-chart-label { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--mute); margin-top: 6px; }
+    .pd-stats .rp-stat b { white-space: nowrap; font-size: 17px; }
+    .pd-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .pd-sec { font-size: 12px; color: var(--mute); margin-bottom: -8px; }
+    .pd-opp, .pd-rounds { display: flex; flex-direction: column; }
+    .pd-opp-row { display: grid; grid-template-columns: minmax(0, 1fr) 64px 84px; gap: 8px; align-items: baseline; padding: 7px 2px; border-bottom: 1px solid var(--line); font-size: 14px; }
+    .pd-opp-row.h { font-size: 11px; color: var(--mute); padding-top: 0; }
+    .pd-opp-row > :not(:first-child) { text-align: right; font-family: var(--mono); }
+    .pd-opp-row.h > * { font-family: var(--body); }
+    .pd-round { display: grid; grid-template-columns: 42px 44px minmax(0, 1fr) 84px; gap: 8px; align-items: baseline; padding: 8px 2px; border-bottom: 1px solid var(--line); }
+    .pd-round .d { font-family: var(--mono); font-size: 12px; color: var(--mute); }
+    .pd-round .pl { font-size: 11px; text-align: center; border: 1px solid var(--line); border-radius: 3px; color: var(--mute); line-height: 1.6; }
+    .pd-round .pl.first { color: var(--up); border-color: rgba(255, 77, 87, 0.6); }
+    .pd-round .who { font-size: 12px; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pd-round .amount { font-family: var(--mono); font-weight: 700; text-align: right; }
+    @media (max-width: 380px) {
+      .pd-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
     .season-bar { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
     .season-bar button { font-family: var(--mono); font-size: 12px; color: var(--mute); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
     .season-bar button[aria-checked="true"] { color: var(--bg); background: var(--gold); border-color: var(--gold); font-weight: 700; }
@@ -458,7 +491,7 @@
         else if (p.rank === 1 && p.total > 0) badge = `<span class="badge limit-up">漲停</span>`;
         else if (p.rank === ctx.lastRank && p.total < 0) badge = `<span class="badge limit-down">跌停</span>`;
         return `
-          <div class="player-card quote${p.isHouse ? " house" : ""}">
+          <div class="player-card quote${p.isHouse ? " house" : ""}"${p.isHouse ? "" : ` data-player="${escapeHtml(p.name)}" role="button" tabindex="0" aria-label="查看 ${escapeHtml(p.name)} 的紀錄"`}>
             <div class="q-id">
               <div class="q-name">${escapeHtml(p.isHouse ? "東・證交稅" : p.name)}${badge}</div>
               <div class="q-code">${code}<span>·</span>成交 ${p.matches} 筆</div>
@@ -480,7 +513,7 @@
       round(r, g) {
         const row = (code, name, side, cls, score, extra = "") =>
           `<div class="tx-row${extra}"><span class="tx-code">${code}</span><span class="n">${name}</span><span class="tx-side ${cls}">${side}</span>${formatScore(score)}</div>`;
-        const rows = g.ranked.map(m => row(tickerCode(m.name), escapeHtml(m.name),
+        const rows = g.ranked.map(m => row(tickerCode(m.name), playerLink(m.name),
           m.score > 0 ? "賺" : m.score < 0 ? "賠" : "平", m.score > 0 ? "up" : m.score < 0 ? "down" : "", m.score)).join("");
         const tax = g.dong ? row("TAX", "東・證交稅", "扣", "", g.dong, " tax") : "";
         return `
@@ -658,6 +691,7 @@
       statusEl.hidden = true;
       const isEntry = currentView === "entry";
       houseToggleEl.hidden = currentView !== "ladder";
+      if (currentView === "player") noticeEl.hidden = true;
       entryForm.hidden = !isEntry;
       listEl.hidden = isEntry;
       seasonBarEl.hidden = isEntry;
@@ -683,6 +717,7 @@
       }
       if (currentView === "ladder") renderLadder(recs);
       else if (currentView === "report") renderReport(recs);
+      else if (currentView === "player") renderPlayer(detailName, recs);
       else renderHistory(recs);
 
       const bad = recs.filter(r => r.valid === false || (r.sum ?? 0) !== 0).length;
@@ -832,7 +867,7 @@
       } else houseLine += "。";
 
       const rows = R.board.map(p => `
-        <tr><td>${p.rank}</td><td>${escapeHtml(p.name)}<small>${tickerCode(p.name)}</small></td>
+        <tr><td>${p.rank}</td><td>${playerLink(p.name)}<small>${tickerCode(p.name)}</small></td>
         <td class="${p.total > 0 ? "up" : p.total < 0 ? "down" : ""}">${signed(p.total)}</td><td>${p.matches}</td><td>${p.winRate}%</td></tr>`).join("");
 
       const nextYear = seasonYears().includes(y + 1) ? y + 1 : null;
@@ -890,6 +925,105 @@
       } catch {
         toast("❌ 這個瀏覽器不能自動複製");
       }
+    }
+
+    // ---------- 個股頁 ----------
+    // 點任何人的名字：看他在這個年度的損益走勢、同桌對手和每一局
+
+    let detailName = null;
+    let detailFrom = "ladder";
+
+    const playerLink = name =>
+      `<button type="button" class="plink" data-player="${escapeHtml(name)}">${escapeHtml(name)}</button>`;
+
+    function openPlayer(name) {
+      if (currentView !== "player") detailFrom = currentView;
+      detailName = name;
+      currentView = "player";
+      try { history.pushState({ mjPlayer: name }, ""); } catch {}
+      render();
+      document.querySelector(".toolbar").scrollIntoView({ block: "start" });
+    }
+
+    function closePlayer() {
+      currentView = detailFrom || "ladder";
+      render();
+    }
+
+    // 手機的返回鍵也能回到列表
+    window.addEventListener("popstate", () => {
+      if (currentView === "player") closePlayer();
+    });
+
+    function renderPlayer(name, recs) {
+      const mine = [...recs]
+        .filter(r => r.matches.some(m => m.name === name))
+        .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (a.row || 0) - (b.row || 0)));
+      const back = `<button type="button" class="btn small pd-back" data-back>‹ 返回</button>`;
+      if (!mine.length) {
+        listEl.innerHTML = `<div class="pd">${back}<div class="season-empty"><p>${season} 年沒有 <b>${escapeHtml(name)}</b> 的成交紀錄。</p></div></div>`;
+        return;
+      }
+
+      const board = buildLeaderboard(recs, false);
+      const p = board.find(x => x.name === name);
+      const rounds = mine.map(r => {
+        const me = r.matches.find(m => m.name === name);
+        const ranked = [...r.matches].sort((a, b) => b.score - a.score);
+        return { r, score: me.score, place: ranked.findIndex(m => m.name === name) + 1, others: r.matches.filter(m => m.name !== name) };
+      });
+      const worst = Math.min(...p.history);
+
+      // 目前連紅／連黑
+      let streak = 0;
+      const lastSign = Math.sign(p.history[p.history.length - 1]);
+      for (let i = p.history.length - 1; i >= 0 && lastSign && Math.sign(p.history[i]) === lastSign; i--) streak++;
+      const streakText = !lastSign || streak < 2 ? "—" : `連${streak}${lastSign > 0 ? "紅" : "黑"}`;
+
+      // 同桌對手：一起打過幾局、那幾局你自己合計輸贏多少
+      const opp = new Map();
+      rounds.forEach(x => x.others.forEach(o => {
+        const v = opp.get(o.name) || { n: 0, mine: 0 };
+        v.n += 1;
+        v.mine += x.score;
+        opp.set(o.name, v);
+      }));
+      const oppRows = [...opp.entries()]
+        .sort((a, b) => b[1].n - a[1].n || b[1].mine - a[1].mine)
+        .map(([n, v]) => `<div class="pd-opp-row"><span>${playerLink(n)}</span><span>${v.n} 局</span>${formatScore(v.mine)}</div>`).join("");
+
+      const stat = (label, value) => `<div class="rp-stat"><span>${label}</span><b>${value}</b></div>`;
+      const roundRows = [...rounds].reverse().map(x =>
+        `<div class="pd-round"><span class="d">${md(x.r.date)}</span><span class="pl${x.place === 1 ? " first" : ""}">第 ${x.place}</span><span class="who">同桌 ${x.others.map(o => escapeHtml(o.name)).join("、")}</span>${formatScore(x.score)}</div>`).join("");
+
+      const first = md(mine[0].date), last = md(mine[mine.length - 1].date);
+      listEl.innerHTML = `
+        <div class="pd">
+          ${back}
+          <div class="pd-head">
+            <div class="pd-name">${escapeHtml(name)}</div>
+            <div class="pd-code">${tickerCode(name)} · ${season} 年</div>
+            <div class="pd-px">${formatScore(p.total)}<div>排名 ${p.rank} / ${board.length}</div></div>
+          </div>
+          <div class="pd-chart">
+            ${sparkline(p.history, 360, 96)}
+            <div class="pd-chart-label"><span>${first}</span><span>累積損益走勢</span><span>${last}</span></div>
+          </div>
+          <div class="pd-stats">
+            ${stat("成交局數", p.matches)}
+            ${stat("勝率", `${p.winRate}%`)}
+            ${stat("平均每局", signed(p.avg))}
+            ${stat("出席天數", new Set(mine.map(r => r.date)).size)}
+            ${stat("單局最高", signed(p.best))}
+            ${stat("單局最低", signed(worst))}
+            ${stat("目前", streakText)}
+            ${stat("拿第一", `${rounds.filter(x => x.place === 1).length} 次`)}
+          </div>
+          <div class="pd-sec">同桌對手（那幾局你的合計損益）</div>
+          <div class="pd-opp"><div class="pd-opp-row h"><span>對手</span><span>同桌</span><span>你的損益</span></div>${oppRows}</div>
+          <div class="pd-sec">每局紀錄（新到舊）</div>
+          <div class="pd-rounds">${roundRows}</div>
+        </div>`;
     }
 
     // ---------- 資料載入 ----------
@@ -1183,6 +1317,13 @@
     });
 
     listEl.addEventListener("click", async e => {
+      if (e.target.closest("[data-back]")) {
+        if (history.state && history.state.mjPlayer) history.back();
+        else closePlayer();
+        return;
+      }
+      const who = e.target.closest("[data-player]");
+      if (who) return openPlayer(who.dataset.player);
       const goReport = e.target.closest("[data-goto-report]");
       if (goReport) {
         season = Number(goReport.dataset.gotoReport);
@@ -1225,6 +1366,14 @@
 
     // ---------- 事件 ----------
 
+    listEl.addEventListener("keydown", e => {
+      const card = e.target.closest('.player-card[data-player]');
+      if (card && (e.key === "Enter" || e.key === " ")) {
+        e.preventDefault();
+        openPlayer(card.dataset.player);
+      }
+    });
+
     function switchView(view) {
       if (view !== "entry" && editing) exitEdit(); // 離開開打頁就放棄修改，避免回來時忘了自己在改舊局
       currentView = view;
@@ -1252,6 +1401,7 @@
       roomModeEl.textContent = guest ? "訪客唯讀" : "";
       authBtn.textContent = guest ? "登入" : "登出";
       entryTab.hidden = guest;
+      if (currentView === "player") currentView = detailFrom || "ladder";
       if (guest && currentView === "entry") {
         currentView = "ladder";
         document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.view === "ladder")));
