@@ -199,6 +199,52 @@
     .house-toggle input:checked::after { content: ""; width: 5px; height: 5px; background: var(--bg); }
     .toast { background: var(--panel-hi); border: 1px solid var(--line); border-radius: 6px; color: var(--ink); font-size: 13px; }
     footer { color: var(--mute); font-family: var(--mono); }
+    /* 年度：切換列、新年度空狀態、年報 */
+    .index-card.empty { margin-bottom: 14px; }
+    .season-bar { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
+    .season-bar button { font-family: var(--mono); font-size: 12px; color: var(--mute); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+    .season-bar button[aria-checked="true"] { color: var(--bg); background: var(--gold); border-color: var(--gold); font-weight: 700; }
+    .season-bar .new { font-family: var(--body); margin-left: 4px; }
+    .season-empty { text-align: center; padding: 28px 12px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .se-year { font-family: var(--mono); font-weight: 700; font-size: 44px; line-height: 1; color: var(--gold); }
+    .se-lead { font-size: 15px; color: var(--ink); }
+    .se-lead b { font-family: var(--mono); color: var(--up); font-size: 18px; }
+    .season-empty p { margin: 0; max-width: 30em; font-size: 13px; color: var(--mute); line-height: 1.7; }
+    .season-closed { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--mute); border: 1px dashed var(--line); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
+    .report { display: flex; flex-direction: column; gap: 14px; }
+    .rp-head { border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+    .rp-kicker { font-family: var(--mono); font-size: 11px; color: var(--gold); letter-spacing: 0.12em; }
+    .rp-title { font-size: 24px; font-weight: 900; margin-top: 2px; }
+    .rp-sub { font-size: 12px; color: var(--mute); margin-top: 2px; }
+    .rp-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .rp-stat { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+    .rp-stat span { display: block; font-size: 11px; color: var(--mute); }
+    .rp-stat b { font-family: var(--mono); font-size: 18px; font-weight: 700; }
+    .rp-stat.house b { color: var(--gold); }
+    .rp-awards { display: flex; flex-direction: column; }
+    .rp-award { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 2px 10px; align-items: baseline; padding: 9px 2px; border-bottom: 1px solid var(--line); }
+    .rp-award .lbl { font-size: 12px; color: var(--mute); }
+    .rp-award .who { font-size: 16px; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rp-award .val { font-family: var(--mono); font-weight: 700; font-size: 16px; text-align: right; }
+    .rp-award .val.plain { color: var(--ink); }
+    .rp-award .note { grid-column: 2 / -1; font-size: 11px; color: var(--mute); }
+    .rp-award.king .who { color: var(--gold); }
+    .rp-house { font-size: 13px; line-height: 1.7; color: var(--mute); background: rgba(242, 193, 78, 0.05); border: 1px dashed #4d421e; border-radius: 8px; padding: 8px 12px; }
+    .rp-house b { color: var(--gold); font-family: var(--mono); }
+    .rp-table-title { font-size: 12px; color: var(--mute); margin-bottom: -8px; }
+    .rp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .rp-table th { font-weight: 400; font-size: 11px; color: var(--mute); text-align: right; padding: 4px 2px; border-bottom: 1px solid var(--line); }
+    .rp-table th:nth-child(2) { text-align: left; }
+    .rp-table td { padding: 7px 2px; border-bottom: 1px solid var(--line); text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .rp-table td:first-child { color: var(--mute); width: 28px; }
+    .rp-table td:nth-child(2) { text-align: left; font-family: var(--body); font-weight: 700; max-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rp-table td:nth-child(2) small { font-family: var(--mono); font-weight: 400; font-size: 10px; color: var(--mute); margin-left: 6px; }
+    .rp-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .rp-next { text-align: center; font-size: 13px; color: var(--mute); padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+    .rp-next b { color: var(--gold); font-family: var(--mono); }
+    @media (max-width: 380px) {
+      .rp-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
     @media (max-width: 380px) {
       .q-head, .player-card.quote { grid-template-columns: minmax(0, 1fr) 70px 96px; }
       .spark { width: 70px; }
@@ -236,10 +282,12 @@
     </form>
 
     <div id="app">
+    <div id="season-bar" class="season-bar" role="radiogroup" aria-label="年度"></div>
     <div class="toolbar">
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" data-view="ladder" aria-selected="true">看盤</button>
         <button class="tab" role="tab" data-view="history" aria-selected="false">成交明細</button>
+        <button class="tab" role="tab" data-view="report" aria-selected="false">年報</button>
         <button class="tab" role="tab" data-view="entry" aria-selected="false" id="entry-tab">下單</button>
       </div>
       <button id="refresh" class="refresh" title="重新整理" aria-label="重新整理"><span>↻</span></button>
@@ -320,6 +368,7 @@
     const showHouseEl = document.getElementById("show-house");
     const SHOW_HOUSE_KEY = "mahjong-ladder:showHouse";
     const heroEl = document.getElementById("hero");
+    const seasonBarEl = document.getElementById("season-bar");
     const entryTitleEl = document.getElementById("entry-title");
     const editBannerEl = document.getElementById("edit-banner");
     const editLabelEl = document.getElementById("edit-label");
@@ -375,7 +424,7 @@
         }).join("");
         return `
           <div class="index-card">
-            <div class="ix-label">牌友淨贏總額（不含東）</div>
+            <div class="ix-label">${escapeHtml(last.slice(0, 4))} 牌友淨贏總額（不含東）</div>
             <div class="ix-row">
               <span class="ix-val ${dir}">${net.toLocaleString()}</span>
               <span class="ix-chg ${dir}">${diff > 0 ? "▲" : diff < 0 ? "▼" : "－"} ${Math.abs(diff).toLocaleString()}（${pct}）</span>
@@ -383,6 +432,19 @@
             <div class="ix-meta"><span>最新交易日 ${escapeHtml(last)}</span><span>上漲 <b class="up">${ups}</b> 家</span><span>下跌 <b class="down">${downs}</b> 家</span></div>
           </div>
           <div class="tape" aria-hidden="true"><div class="tape-track">${tape}${tape}</div></div>`;
+      },
+
+      heroEmpty(y) {
+        const d = daysUntil(y);
+        return `
+          <div class="index-card empty">
+            <div class="ix-label">${y} 牌友淨贏總額（不含東）</div>
+            <div class="ix-row">
+              <span class="ix-val">0</span>
+              <span class="ix-chg flat">${d > 0 ? `開盤倒數 ${d} 天` : "等待第一筆成交"}</span>
+            </div>
+            <div class="ix-meta"><span>${y} 新年度 · 所有帳戶歸零</span></div>
+          </div>`;
       },
 
       ladderHead: () => `<div class="q-head"><span>名稱・代號</span><span>累積走勢</span><span>損益・上局</span></div>`,
@@ -430,6 +492,7 @@
     };
 
     let records = [];
+    let hasData = false; // 這個房間是否已拿到資料（快取或伺服器）；還沒拿到就顯示載入中
     let editing = null; // 修改中的那局：{ row, original: { date, dong, matches } }；null = 新增模式
     let session = null; // 登入後為 { token, room }；null = 訪客（只能看測試房間）
     let loadSeq = 0;    // 切換房間時丟掉還在路上的舊回應
@@ -541,13 +604,15 @@
       </div>`;
     }
 
-    function renderLadder() {
-      const board = buildLeaderboard(records, showHouseEl.checked);
-      if (!board.length) return showStatus("目前還沒有任何對局紀錄。");
+    function renderLadder(recs) {
+      const board = buildLeaderboard(recs, showHouseEl.checked);
 
       // 墊底的人掛「跌停」（不算東）
       const ctx = { board, lastRank: Math.max(...board.filter(p => !p.isHouse).map(p => p.rank)) };
-      listEl.innerHTML = T.ladderHead() + board.map(p => T.card(p, ctx)).join("");
+      const closed = season < thisYear()
+        ? `<div class="season-closed"><span>${season} 年已收盤，以下是最終排名</span><button type="button" class="btn small" data-goto-report="${season}">看年報</button></div>`
+        : "";
+      listEl.innerHTML = closed + T.ladderHead() + board.map(p => T.card(p, ctx)).join("");
     }
 
     // 一局的共用資訊：加總檢查、贏家排序、修改／刪除按鈕
@@ -566,11 +631,9 @@
       return { dong, sum, invalid, ranked, top, flag, actions };
     }
 
-    function renderHistory() {
-      if (!records.length) return showStatus("目前還沒有任何對局紀錄。");
-
+    function renderHistory(recs) {
       // 新到舊，依日期分組
-      const sorted = [...records].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (b.row || 0) - (a.row || 0)));
+      const sorted = [...recs].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (b.row || 0) - (a.row || 0)));
       let html = "";
       let lastDate = null;
 
@@ -587,7 +650,8 @@
 
     // 標題下方的大盤指數與跑馬燈
     function renderHero() {
-      heroEl.innerHTML = records.length ? T.hero(records) : "";
+      const recs = seasonRecs();
+      heroEl.innerHTML = !hasData ? "" : recs.length ? T.hero(recs) : T.heroEmpty(season);
     }
 
     function render() {
@@ -596,17 +660,32 @@
       houseToggleEl.hidden = currentView !== "ladder";
       entryForm.hidden = !isEntry;
       listEl.hidden = isEntry;
+      seasonBarEl.hidden = isEntry;
       refreshPlayerNames();
+      renderSeasonBar();
       renderHero();
 
       if (isEntry) {
         noticeEl.hidden = true;
         return;
       }
-      if (currentView === "ladder") renderLadder();
-      else renderHistory();
+      if (!hasData) {
+        houseToggleEl.hidden = true;
+        noticeEl.hidden = true;
+        return showStatus(T.loading);
+      }
+      const recs = seasonRecs();
+      if (!recs.length) {
+        houseToggleEl.hidden = true;
+        noticeEl.hidden = true;
+        listEl.innerHTML = emptySeason(season);
+        return;
+      }
+      if (currentView === "ladder") renderLadder(recs);
+      else if (currentView === "report") renderReport(recs);
+      else renderHistory(recs);
 
-      const bad = records.filter(r => r.valid === false || (r.sum ?? 0) !== 0).length;
+      const bad = recs.filter(r => r.valid === false || (r.sum ?? 0) !== 0).length;
       if (bad && currentView === "ladder") {
         noticeEl.textContent = `⚠️ 有 ${bad} 筆成交帳務異常（加總不為零），請到「成交明細」檢查`;
         noticeEl.className = "notice warn";
@@ -632,6 +711,187 @@
       footerEl.textContent = `共 ${records.length} 場 · 資料時間 ${t}${fromCache ? "（快取）" : ""}`;
     }
 
+    // ---------- 年度 ----------
+    // 同一張試算表，依日期分年度：每年 1/1 所有人歸零重新開始，舊年度留著看年報
+
+    const thisYear = () => new Date().getFullYear();
+    const yearOf = r => Number(String(r.date).slice(0, 4));
+    let season = thisYear();
+
+    function seasonRecs() {
+      return records.filter(r => yearOf(r) === season);
+    }
+
+    // 有資料的年度＋今年；12 月時多放下一年，讓大家看到新年度倒數
+    function seasonYears() {
+      const ys = new Set(records.map(yearOf).filter(Boolean));
+      const now = new Date();
+      ys.add(now.getFullYear());
+      if (now.getMonth() === 11) ys.add(now.getFullYear() + 1);
+      return [...ys].sort((a, b) => a - b);
+    }
+
+    function renderSeasonBar() {
+      const now = thisYear();
+      seasonBarEl.innerHTML = seasonYears().map(y =>
+        `<button type="button" role="radio" aria-checked="${y === season}" data-year="${y}">${y}${y > now ? `<span class="new">新年度</span>` : ""}</button>`).join("");
+    }
+
+    function daysUntil(y) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return Math.round((new Date(y, 0, 1) - today) / 86400000);
+    }
+
+    function emptySeason(y) {
+      const prev = [...new Set(records.map(yearOf))].filter(x => x < y).sort((a, b) => a - b).pop();
+      const d = daysUntil(y);
+      const lead = d > 0 ? `${y} 年 1 月 1 日開盤 · 倒數 <b>${d}</b> 天` : records.length ? `${y} 年已開盤，等待第一筆成交` : "還沒有任何成交紀錄";
+      return `
+        <div class="season-empty">
+          <div class="se-year">${y}</div>
+          <div class="se-lead">${lead}</div>
+          <p>新年度所有帳戶歸零，大家從 0 重新開始。${prev ? `${prev} 年的成績都留在年報裡。` : "到「下單」記下第一局就會開始計算。"}</p>
+          ${prev ? `<button type="button" class="btn small" data-goto-report="${prev}">查看 ${prev} 年報</button>` : ""}
+        </div>`;
+    }
+
+    seasonBarEl.addEventListener("click", e => {
+      const btn = e.target.closest("[data-year]");
+      if (!btn) return;
+      season = Number(btn.dataset.year);
+      render();
+    });
+
+    // ---------- 年報 ----------
+
+    function yearReport(recs) {
+      const board = buildLeaderboard(recs, false);
+      const sorted = [...recs].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (a.row || 0) - (b.row || 0)));
+      let best = null, worst = null;
+      sorted.forEach(r => r.matches.forEach(m => {
+        if (!best || m.score > best.score) best = { ...m, date: r.date };
+        if (!worst || m.score < worst.score) worst = { ...m, date: r.date };
+      }));
+      const maxGames = Math.max(...board.map(p => p.matches));
+      const pool = board.filter(p => p.matches >= Math.min(3, maxGames)); // 勝率王至少要打 3 局
+      const topRate = Math.max(...pool.map(p => p.winRate));
+      const streaks = board.map(p => {
+        let cur = 0, max = 0;
+        p.history.forEach(s => { cur = s > 0 ? cur + 1 : 0; max = Math.max(max, cur); });
+        return { name: p.name, max };
+      });
+      const topStreak = Math.max(...streaks.map(x => x.max));
+      return {
+        board,
+        days: new Set(recs.map(r => r.date)).size,
+        rounds: recs.length,
+        house: recs.reduce((a, r) => a + (r.dong || 0), 0),
+        lastDate: sorted[sorted.length - 1].date,
+        king: board[0].total > 0 ? board[0] : null,
+        floor: board[board.length - 1].total < 0 ? board[board.length - 1] : null,
+        best: best && best.score > 0 ? best : null,
+        worst: worst && worst.score < 0 ? worst : null,
+        active: board.filter(p => p.matches === maxGames),
+        maxGames,
+        rateKings: pool.filter(p => p.winRate === topRate),
+        topRate,
+        streakers: topStreak > 1 ? streaks.filter(x => x.max === topStreak).map(x => x.name) : [],
+        topStreak
+      };
+    }
+
+    const md = d => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
+    const names = list => list.map(escapeHtml).join("、");
+
+    function renderReport(recs) {
+      const y = season;
+      const R = yearReport(recs);
+      const final = y < thisYear();
+      const award = (label, who, val, note = "", cls = "") =>
+        `<div class="rp-award ${cls}"><span class="lbl">${label}</span><span class="who">${who}</span><span class="val ${val.cls || ""}">${val.text}</span>${note ? `<span class="note">${note}</span>` : ""}</div>`;
+      const money = n => ({ text: signed(n), cls: n > 0 ? "up" : n < 0 ? "down" : "plain" });
+      const plain = t => ({ text: t, cls: "plain" });
+
+      const awards = [
+        R.king && award("年度股王", escapeHtml(R.king.name), money(R.king.total), `成交 ${R.king.matches} 局 · 勝率 ${R.king.winRate}%`, "king"),
+        R.floor && award("年度壁紙股", escapeHtml(R.floor.name), money(R.floor.total), `成交 ${R.floor.matches} 局 · 勝率 ${R.floor.winRate}%`),
+        R.best && award("單局最大獲利", escapeHtml(R.best.name), money(R.best.score), md(R.best.date)),
+        R.worst && award("單局斷頭", escapeHtml(R.worst.name), money(R.worst.score), md(R.worst.date)),
+        award("勝率王", names(R.rateKings.map(p => p.name)), plain(`${R.topRate}%`), R.maxGames >= 3 ? "至少成交 3 局才列入" : ""),
+        R.streakers.length && award("最長連紅", names(R.streakers), plain(`連 ${R.topStreak} 紅`)),
+        award("成交最勤", names(R.active.map(p => p.name)), plain(`${R.maxGames} 局`))
+      ].filter(Boolean).join("");
+
+      let houseLine = `東・證交稅 ${final ? "全年" : "今年"}抽走 <b>${R.house.toLocaleString()}</b> 元`;
+      if (R.king && R.house) {
+        const gap = R.house - R.king.total;
+        houseLine += gap > 0 ? `，比年度股王還多賺 <b>${gap.toLocaleString()}</b>。牌桌上真正的贏家是東。`
+          : gap < 0 ? `，比年度股王少 <b>${(-gap).toLocaleString()}</b>。`
+          : "，跟年度股王一樣多。";
+      } else houseLine += "。";
+
+      const rows = R.board.map(p => `
+        <tr><td>${p.rank}</td><td>${escapeHtml(p.name)}<small>${tickerCode(p.name)}</small></td>
+        <td class="${p.total > 0 ? "up" : p.total < 0 ? "down" : ""}">${signed(p.total)}</td><td>${p.matches}</td><td>${p.winRate}%</td></tr>`).join("");
+
+      const nextYear = seasonYears().includes(y + 1) ? y + 1 : null;
+      const next = nextYear
+        ? `<div class="rp-next"><b>${nextYear}</b> 年 1 月 1 日開盤，所有帳戶歸零重新開始。${daysUntil(nextYear) > 0 ? `倒數 <b>${daysUntil(nextYear)}</b> 天。` : ""}</div>`
+        : "";
+
+      listEl.innerHTML = `
+        <div class="report">
+          <div class="rp-head">
+            <div class="rp-kicker">MJX ANNUAL REPORT</div>
+            <div class="rp-title">${y} 年度結算</div>
+            <div class="rp-sub">${final ? "全年收盤" : `年度至今 · 截至 ${md(R.lastDate)}，年底前還會變動`}</div>
+          </div>
+          <div class="rp-stats">
+            <div class="rp-stat"><span>交易日</span><b>${R.days}</b></div>
+            <div class="rp-stat"><span>成交局數</span><b>${R.rounds}</b></div>
+            <div class="rp-stat"><span>投資人</span><b>${R.board.length}</b></div>
+            <div class="rp-stat house"><span>東・證交稅</span><b>+${R.house.toLocaleString()}</b></div>
+          </div>
+          <div class="rp-awards">${awards}</div>
+          <div class="rp-house">${houseLine}</div>
+          <div class="rp-table-title">${final ? "年度收盤排行" : "年度至今排行"}</div>
+          <table class="rp-table">
+            <thead><tr><th>#</th><th>投資人</th><th>損益</th><th>局數</th><th>勝率</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <div class="rp-actions"><button type="button" class="btn small" id="copy-report">複製年報文字（貼到 LINE 群組）</button></div>
+          ${next}
+        </div>`;
+    }
+
+    // 年報的純文字版，方便貼到群組
+    function reportText(y, R) {
+      const final = y < thisYear();
+      const lines = [`【雀市看盤 ${y} 年度結算${final ? "" : `（截至 ${md(R.lastDate)}）`}】`,
+        `交易日 ${R.days} 天・成交 ${R.rounds} 局・東抽走 ${R.house.toLocaleString()}`];
+      if (R.king) lines.push(`👑 年度股王：${R.king.name} ${signed(R.king.total)}`);
+      if (R.floor) lines.push(`📉 年度壁紙股：${R.floor.name} ${signed(R.floor.total)}`);
+      if (R.best) lines.push(`💥 單局最大獲利：${R.best.name} ${signed(R.best.score)}（${md(R.best.date)}）`);
+      if (R.worst) lines.push(`🩸 單局斷頭：${R.worst.name} ${signed(R.worst.score)}（${md(R.worst.date)}）`);
+      lines.push(`🎯 勝率王：${R.rateKings.map(p => p.name).join("、")} ${R.topRate}%`);
+      if (R.streakers.length) lines.push(`🔥 最長連紅：${R.streakers.join("、")} 連 ${R.topStreak} 紅`);
+      lines.push("", final ? "收盤排行：" : "目前排行：");
+      R.board.forEach(p => lines.push(`${p.rank}. ${p.name} ${signed(p.total)}`));
+      if (seasonYears().includes(y + 1)) lines.push("", `${y + 1} 年 1/1 開盤，全部歸零重新開始！`);
+      return lines.join("\n");
+    }
+
+    async function copyReport() {
+      const text = reportText(season, yearReport(seasonRecs()));
+      try {
+        await navigator.clipboard.writeText(text);
+        toast("📋 已複製年報，可以貼到群組了");
+      } catch {
+        toast("❌ 這個瀏覽器不能自動複製");
+      }
+    }
+
     // ---------- 資料載入 ----------
 
     let demoStore = null;
@@ -648,6 +908,7 @@
         const payload = await fetchData(force);
         if (seq !== loadSeq) return; // 期間換了房間
         records = payload.records;
+        hasData = true;
         if (!DEMO_MODE) writeCache(payload);
         render();
         setFooter(payload.updatedAt, false);
@@ -867,6 +1128,7 @@
           toast("✅ 已記錄這一局");
           resetScores(); // 保留玩家名字與東錢，同一桌下一局只要填分數
         }
+        season = Number(body.date.slice(0, 4)); // 切到這局所在的年度
         await load(true);
       } catch (err) {
         console.error(err);
@@ -921,6 +1183,13 @@
     });
 
     listEl.addEventListener("click", async e => {
+      const goReport = e.target.closest("[data-goto-report]");
+      if (goReport) {
+        season = Number(goReport.dataset.gotoReport);
+        switchView("report");
+        return;
+      }
+      if (e.target.closest("#copy-report")) return copyReport();
       const editBtn = e.target.closest(".edit");
       if (editBtn) {
         const rec = records.find(r => r.row === Number(editBtn.dataset.row));
@@ -960,11 +1229,7 @@
       if (view !== "entry" && editing) exitEdit(); // 離開開打頁就放棄修改，避免回來時忘了自己在改舊局
       currentView = view;
       document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.view === view)));
-      if (records.length || view === "entry") return render();
-      entryForm.hidden = true;
-      listEl.hidden = false;
-      houseToggleEl.hidden = view !== "ladder";
-      showStatus("目前還沒有任何對局紀錄。");
+      render();
     }
 
     document.querySelectorAll(".tab").forEach(tab => {
@@ -994,6 +1259,8 @@
       loginForm.hidden = true;
       appEl.hidden = false;
       records = [];
+      hasData = false;
+      season = thisYear();
       listEl.innerHTML = "";
       footerEl.textContent = "";
 
@@ -1008,13 +1275,11 @@
       const cached = readCache();
       if (cached && cached.records) {
         records = cached.records;
+        hasData = true;
         render();
         setFooter(cached.updatedAt, true);
       } else {
-        entryForm.hidden = true;
-        listEl.hidden = false;
-        statusEl.textContent = T.loading;
-        statusEl.hidden = false;
+        render();
       }
       load(!!session);
     }
