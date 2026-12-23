@@ -275,6 +275,24 @@
     .rp-actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .rp-next { text-align: center; font-size: 13px; color: var(--mute); padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
     .rp-next b { color: var(--gold); font-family: var(--mono); }
+    /* 聖誕節：12/1–12/26 自動出現。帽子、糖果條紋、下雪；紅漲綠跌剛好是聖誕配色 */
+    header h1 { position: relative; }
+    body.xmas header h1::before {
+      content: ""; position: absolute; left: -10px; top: -15px; width: 34px; height: 27px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 32'%3E%3Cpath d='M6 24 C10 10 20 2 32 6 C28 10 30 16 34 22 Z' fill='%23e5333d'/%3E%3Crect x='2' y='21' width='34' height='8' rx='4' fill='%23f4f1ea'/%3E%3Ccircle cx='34' cy='23' r='4.5' fill='%23f4f1ea'/%3E%3C/svg%3E") no-repeat center / contain;
+      transform: rotate(-16deg); pointer-events: none;
+    }
+    .index-card { position: relative; overflow: hidden; }
+    body.xmas .index-card::before {
+      content: ""; position: absolute; inset: 0 0 auto; height: 3px;
+      background: repeating-linear-gradient(90deg, var(--up) 0 10px, #f4f1ea 10px 14px, var(--down) 14px 24px, #f4f1ea 24px 28px);
+    }
+    .snow-toggle { margin-left: auto; align-self: center; font-family: var(--body); font-size: 12px; color: var(--mute); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+    .snow-toggle[aria-pressed="true"] { color: var(--ink); border-color: var(--mute); }
+    .xmas-tag { color: var(--gold); }
+    .badge.gift { background: #f4f1ea; color: #8a1c22; }
+    .badge.santa { background: var(--up); color: #fff; }
+    #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
     @media (max-width: 380px) {
       .rp-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
@@ -291,7 +309,8 @@
     <header>
       <h1>雀市看盤</h1>
       <div class="sub">MJX · 麻雀交易所</div>
-      <p>大家都說自己賠，到底誰賺？</p>
+      <button type="button" id="snow-toggle" class="snow-toggle" aria-pressed="true" hidden>❄ 下雪</button>
+      <p id="tagline">大家都說自己賠，到底誰賺？</p>
     </header>
     <div id="hero"></div>
 
@@ -464,7 +483,7 @@
             </div>
             <div class="ix-meta"><span>最新交易日 ${escapeHtml(last)}</span><span>上漲 <b class="up">${ups}</b> 家</span><span>下跌 <b class="down">${downs}</b> 家</span></div>
           </div>
-          <div class="tape" aria-hidden="true"><div class="tape-track">${tape}${tape}</div></div>`;
+          <div class="tape" aria-hidden="true"><div class="tape-track">${XMAS ? XMAS_TAPE : ""}${tape}${XMAS ? XMAS_TAPE : ""}${tape}</div></div>`;
       },
 
       heroEmpty(y) {
@@ -488,8 +507,8 @@
         const dir = last > 0 ? "up" : last < 0 ? "down" : "flat";
         let badge = "";
         if (p.isHouse) badge = `<span class="badge hold">穩賺</span>`;
-        else if (p.rank === 1 && p.total > 0) badge = `<span class="badge limit-up">漲停</span>`;
-        else if (p.rank === ctx.lastRank && p.total < 0) badge = `<span class="badge limit-down">跌停</span>`;
+        else if (p.rank === 1 && p.total > 0) badge = XMAS ? `<span class="badge gift">收最多禮物</span>` : `<span class="badge limit-up">漲停</span>`;
+        else if (p.rank === ctx.lastRank && p.total < 0) badge = XMAS ? `<span class="badge santa">本桌聖誕老人</span>` : `<span class="badge limit-down">跌停</span>`;
         return `
           <div class="player-card quote${p.isHouse ? " house" : ""}"${p.isHouse ? "" : ` data-player="${escapeHtml(p.name)}" role="button" tabindex="0" aria-label="查看 ${escapeHtml(p.name)} 的紀錄"`}>
             <div class="q-id">
@@ -1026,6 +1045,65 @@
         </div>`;
     }
 
+    // ---------- 聖誕節 ----------
+    // 12/1–12/26 自動開啟，之後自己消失；下雪可以關掉，每個人的選擇記在自己的瀏覽器
+
+    const XMAS = (() => { const d = new Date(); return d.getMonth() === 11 && d.getDate() <= 26; })();
+    const XMAS_TAPE = `<span class="xmas-tag">🎄 聖誕行情 · Merry Christmas</span>`;
+    const SNOW_KEY = "mahjong-ladder:snow";
+
+    function startSnow() {
+      const canvas = document.createElement("canvas");
+      canvas.id = "snow";
+      canvas.setAttribute("aria-hidden", "true");
+      document.body.appendChild(canvas);
+      const ctx = canvas.getContext("2d");
+      let w = 0, h = 0, raf = 0;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const flakes = Array.from({ length: 46 }, () => ({ x: Math.random(), y: Math.random(), r: 0.8 + Math.random() * 2, v: 0.25 + Math.random() * 0.6, d: Math.random() * Math.PI * 2 }));
+      const size = () => {
+        w = window.innerWidth; h = window.innerHeight;
+        canvas.width = w * dpr; canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      const tick = () => {
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = "rgba(244, 241, 234, 0.75)";
+        flakes.forEach(f => {
+          f.y += f.v / h * 1.6;
+          f.d += 0.01;
+          if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
+          ctx.beginPath();
+          ctx.arc(f.x * w + Math.sin(f.d) * 12, f.y * h, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        raf = requestAnimationFrame(tick);
+      };
+      size();
+      window.addEventListener("resize", size);
+      tick();
+      return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", size); canvas.remove(); };
+    }
+
+    if (XMAS) {
+      document.body.classList.add("xmas");
+      document.getElementById("tagline").textContent = "聖誕行情：大家都說自己在送禮，到底誰收最多？";
+      const btn = document.getElementById("snow-toggle");
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let stopSnow = null;
+      const setSnow = on => {
+        if (on && !stopSnow) stopSnow = startSnow();
+        if (!on && stopSnow) { stopSnow(); stopSnow = null; }
+        btn.setAttribute("aria-pressed", String(on));
+        try { localStorage.setItem(SNOW_KEY, on ? "1" : "0"); } catch {}
+      };
+      btn.hidden = false;
+      btn.addEventListener("click", () => setSnow(!stopSnow));
+      let saved = null;
+      try { saved = localStorage.getItem(SNOW_KEY); } catch {}
+      setSnow(saved ? saved === "1" : !still);
+    }
+
     // ---------- 資料載入 ----------
 
     let demoStore = null;
@@ -1259,7 +1337,7 @@
           exitEdit();
           switchView("history");
         } else {
-          toast("✅ 已記錄這一局");
+          toast(XMAS ? "🎁 已記錄這一局" : "✅ 已記錄這一局");
           resetScores(); // 保留玩家名字與東錢，同一桌下一局只要填分數
         }
         season = Number(body.date.slice(0, 4)); // 切到這局所在的年度
